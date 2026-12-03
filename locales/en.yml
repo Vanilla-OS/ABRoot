@@ -116,6 +116,8 @@ upgrade:
   packageUpdateAvailable: "There are %d package updates."
   noUpdateAvailable: "No update available."
   checkOnlyFlag: "check for updates but do not apply them"
+  jsonOutputFlag: "output JSON for more details (depends on --check-only)"
+  jsonDepend: "--json should be used along with --check-only"
   dryRunFlag: "perform a dry run of the operation"
   dryRunSuccess: "Dry run completed successfully."
   success: "Upgrade completed successfully."

@@ -50,6 +50,13 @@ func NewUpgradeCommand() *cmdr.Command {
 
 	cmd.WithBoolFlag(
 		cmdr.NewBoolFlag(
+			"json",
+			"j",
+			abroot.Trans("upgrade.jsonOutputFlag"),
+			false))
+
+	cmd.WithBoolFlag(
+		cmdr.NewBoolFlag(
 			"dry-run",
 			"d",
 			abroot.Trans("upgrade.dryRunFlag"),
@@ -90,6 +97,12 @@ func NewUpgradeCommand() *cmdr.Command {
 
 func upgrade(cmd *cobra.Command, args []string) error {
 	checkOnly, err := cmd.Flags().GetBool("check-only")
+	if err != nil {
+		cmdr.Error.Println(err)
+		return err
+	}
+
+	jsonOutput, err := cmd.Flags().GetBool("json")
 	if err != nil {
 		cmdr.Error.Println(err)
 		return err
@@ -150,9 +163,13 @@ func upgrade(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
+	if !checkOnly && jsonOutput {
+		cmdr.Error.Println(abroot.Trans("upgrade.jsonDepend"))
+		return nil
+	}
+
 	if checkOnly {
-		_, raw := os.LookupEnv("ABROOT_JSON_OUTPUT")
-		if !raw {
+		if !jsonOutput {
 			cmdr.Info.Println(abroot.Trans("upgrade.checkingSystemUpdate"))
 		}
 
@@ -164,7 +181,7 @@ func upgrade(cmd *cobra.Command, args []string) error {
 		}
 		sysAdded, sysUpgraded, sysDowngraded, sysRemoved := []diff.PackageDiff{}, []diff.PackageDiff{}, []diff.PackageDiff{}, []diff.PackageDiff{}
 		if res {
-			if !raw {
+			if !jsonOutput {
 				cmdr.Info.Println(abroot.Trans("upgrade.systemUpdateAvailable"))
 			}
 
@@ -172,18 +189,18 @@ func upgrade(cmd *cobra.Command, args []string) error {
 			if err != nil {
 				return err
 			}
-			if !raw {
+			if !jsonOutput {
 				err = renderPackageDiff(sysAdded, sysUpgraded, sysDowngraded, sysRemoved)
 				if err != nil {
 					return err
 				}
 			}
-		} else if !raw {
+		} else if !jsonOutput {
 			cmdr.Info.Println(abroot.Trans("upgrade.noUpdateAvailable"))
 		}
 
 		// Check for package updates
-		if !raw {
+		if !jsonOutput {
 			cmdr.Info.Println(abroot.Trans("upgrade.checkingPackageUpdate"))
 		}
 		ovlAdded, ovlUpgraded, ovlDowngraded, ovlRemoved, err := core.OverlayPackageDiff()
@@ -192,9 +209,9 @@ func upgrade(cmd *cobra.Command, args []string) error {
 		}
 
 		sumChanges := len(ovlAdded) + len(ovlUpgraded) + len(ovlDowngraded) + len(ovlRemoved)
-		if sumChanges == 0 && !raw {
+		if sumChanges == 0 && !jsonOutput {
 			cmdr.Info.Println(abroot.Trans("upgrade.noUpdateAvailable"))
-		} else if !raw {
+		} else if !jsonOutput {
 			cmdr.Info.Sprintf(abroot.Trans("upgrade.packageUpdateAvailable"), sumChanges)
 
 			err = renderPackageDiff(ovlAdded, ovlUpgraded, ovlDowngraded, ovlRemoved)
@@ -203,7 +220,7 @@ func upgrade(cmd *cobra.Command, args []string) error {
 			}
 		}
 
-		if raw {
+		if jsonOutput {
 			var newDigestIfHasUpdate digest.Digest = ""
 			if res {
 				newDigestIfHasUpdate = newDigest
