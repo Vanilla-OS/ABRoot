@@ -23,7 +23,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/containers/buildah"
+	"go.podman.io/buildah"
 	humanize "github.com/dustin/go-humanize"
 	digest "github.com/opencontainers/go-digest"
 	"github.com/pterm/pterm"
