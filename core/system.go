@@ -215,6 +215,7 @@ func (s *ABSystem) RunOperation(operation ABSystemOperation, deleteBeforeCopy bo
 	if UserStopRequested() {
 		err = ErrUserStopped
 		PrintVerboseErr("ABSystem.RunOperation", 2, err)
+		CancelStopRequest()
 		return err
 	}
 
@@ -251,6 +252,7 @@ func (s *ABSystem) RunOperation(operation ABSystemOperation, deleteBeforeCopy bo
 	if UserStopRequested() {
 		err = ErrUserStopped
 		PrintVerboseErr("ABSystem.RunOperation", 2, err)
+		CancelStopRequest()
 		return err
 	}
 
@@ -294,6 +296,7 @@ func (s *ABSystem) RunOperation(operation ABSystemOperation, deleteBeforeCopy bo
 	if UserStopRequested() {
 		err = ErrUserStopped
 		PrintVerboseErr("ABSystem.RunOperation", 2, err)
+		CancelStopRequest()
 		return err
 	}
 
@@ -368,6 +371,7 @@ func (s *ABSystem) RunOperation(operation ABSystemOperation, deleteBeforeCopy bo
 	if UserStopRequested() {
 		err = ErrUserStopped
 		PrintVerboseErr("ABSystem.RunOperation", 2, err)
+		CancelStopRequest()
 		return err
 	}
 
