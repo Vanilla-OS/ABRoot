@@ -14,7 +14,7 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/vanilla-os/differ/diff v0.0.0-20240715133707-d5e7271a8d45
 	github.com/vanilla-os/orchid v0.6.1
-	github.com/vanilla-os/prometheus v1.2.2
+	github.com/vanilla-os/prometheus v1.2.3-0.20261219082844-4c1eafa353a8
 	github.com/vanilla-os/sdk v0.0.0-20250630142738-a0dc34362ed0
 	go.podman.io/buildah v1.46.1
 	go.podman.io/image/v5 v5.42.1

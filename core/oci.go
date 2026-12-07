@@ -234,7 +234,10 @@ func pullImageWithProgressbar(pt *prometheus.Prometheus, name string, imageName 
 	defer close(manifestCh)
 	defer close(errorCh)
 
-	err := pt.PullImageAsync(imageName, name, progressCh, manifestCh, errorCh)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	err := pt.PullImageAsync(ctx, imageName, name, progressCh, manifestCh, errorCh)
 	if err != nil {
 		PrintVerboseErr("pullImageWithProgressbar", 0, err)
 		return err
@@ -246,6 +249,7 @@ func pullImageWithProgressbar(pt *prometheus.Prometheus, name string, imageName 
 	multi.Start()
 
 	barFmt := "%s [%s/%s]"
+	stopRequested := false
 	for {
 		select {
 		case report := <-progressCh:
@@ -273,6 +277,17 @@ func pullImageWithProgressbar(pt *prometheus.Prometheus, name string, imageName 
 		case <-manifestCh:
 			multi.Stop()
 			return nil
+		case err := <-errorCh:
+			multi.Stop()
+			if stopRequested {
+				return ErrUserStopped
+			}
+			return err
+		}
+		if !stopRequested && UserStopRequested() {
+			stopRequested = true
+			cancel()
+			CancelStopRequest()
 		}
 	}
 }
