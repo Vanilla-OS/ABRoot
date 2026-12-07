@@ -274,6 +274,11 @@ func pullImageWithProgressbar(pt *prometheus.Prometheus, name string, imageName 
 			multi.Stop()
 			return nil
 		}
+		if UserStopRequested() {
+			CancelStopRequest()
+			err = ErrUserStopped
+			return err
+		}
 	}
 }
 
