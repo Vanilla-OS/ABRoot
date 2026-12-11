@@ -2,6 +2,7 @@ package tests
 
 import (
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -69,7 +70,15 @@ func TestBaseImagePackageDiff(t *testing.T) {
 	oldDigest := digest.FromString("sha256:eac5693376d75cee2e676a83a67f4ce5db17d21e30bbde6a752480928719c842")
 	newDigest := digest.FromString("sha256:eaa30f5a907f6f7785936a31f94fe291c6ce00943dcd1d3a8a6e40f1fc890346")
 
-	added, upgraded, downgraded, removed, err := core.BaseImagePackageDiff(oldDigest, newDigest)
+	repo := settings.GetFullImageName()
+	added, upgraded, downgraded, removed, err := core.BaseImagePackageDiff(
+		repo,
+		repo,
+		"@"+oldDigest.String(),
+		"@"+newDigest.String(),
+		runtime.GOARCH,
+		runtime.GOOS,
+	)
 	if err != nil {
 		panic(err)
 	}

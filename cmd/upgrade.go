@@ -17,12 +17,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
 
 	digest "github.com/opencontainers/go-digest"
 	"github.com/spf13/cobra"
 
 	"github.com/vanilla-os/abroot/core"
+	"github.com/vanilla-os/abroot/settings"
 	"github.com/vanilla-os/differ/diff"
 	"github.com/vanilla-os/orchid/cmdr"
 )
@@ -185,8 +187,15 @@ func upgrade(cmd *cobra.Command, args []string) error {
 				cmdr.Info.Println(abroot.Trans("upgrade.systemUpdateAvailable"))
 			}
 
-			sysAdded, sysUpgraded, sysDowngraded, sysRemoved, err = core.BaseImagePackageDiff(aBsys.CurImage.Digest, newDigest)
+			oldRepo := aBsys.CurImage.Image
+			newRepo := settings.GetFullImageName()
+			oldRef := "@" + aBsys.CurImage.Digest.String()
+			newRef := "@" + newDigest.String()
+			sysAdded, sysUpgraded, sysDowngraded, sysRemoved, err = core.BaseImagePackageDiff(
+				oldRepo, newRepo, oldRef, newRef, runtime.GOARCH, runtime.GOOS,
+			)
 			if err != nil {
+				cmdr.Error.Println(err)
 				return err
 			}
 			if !jsonOutput {
@@ -205,6 +214,7 @@ func upgrade(cmd *cobra.Command, args []string) error {
 		}
 		ovlAdded, ovlUpgraded, ovlDowngraded, ovlRemoved, err := core.OverlayPackageDiff()
 		if err != nil {
+			cmdr.Error.Println(err)
 			return err
 		}
 
