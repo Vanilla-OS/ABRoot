@@ -17,8 +17,6 @@
     "updateInitramfsCmd": "lpkg --unlock && /usr/sbin/update-initramfs -u && lpkg --lock",
     "updateGrubCmd": "/usr/sbin/grub-mkconfig -o '%s'",
 
-    "differURL": "https://differ.vanillaos.org",
-
     "partLabelVar": "vos-var",
     "partLabelA": "vos-a",
     "partLabelB": "vos-b",

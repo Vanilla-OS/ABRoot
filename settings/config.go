@@ -45,9 +45,6 @@ type Config struct {
 	UpdateInitramfsCmd string `json:"updateInitramfsCmd"`
 	UpdateGrubCmd      string `json:"updateGrubCmd"`
 
-	// Package diff API (Differ)
-	DifferURL string `json:"differURL"`
-
 	// Partitions
 	PartLabelVar  string `json:"partLabelVar"`
 	PartLabelA    string `json:"partLabelA"`
@@ -136,9 +133,6 @@ func init() {
 		// Boot configuration commands
 		UpdateInitramfsCmd: viper.GetString("updateInitramfsCmd"),
 		UpdateGrubCmd:      viper.GetString("updateGrubCmd"),
-
-		// Package diff API (Differ)
-		DifferURL: viper.GetString("differURL"),
 
 		// Partitions
 		PartLabelVar:  viper.GetString("partLabelVar"),
