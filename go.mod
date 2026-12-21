@@ -19,7 +19,7 @@ require (
 	go.podman.io/buildah v1.46.1
 	go.podman.io/image/v5 v5.42.1
 	go.podman.io/storage v1.65.1
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 )
 
 require (
