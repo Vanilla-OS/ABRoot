@@ -63,6 +63,8 @@ upgrade:
   deleteOld: Delete old image to free up space, will make future root 
     temporarily unusable.
   unblock: Remove temporary user block.
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 pkg:
   removedMsg: "%s csomag(ok) eltávolítva.\n"
   listMsg: "Hozzáadott csomagok:\n %s\n Eltávolított csomagok:\n %s\n"

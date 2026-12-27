@@ -126,6 +126,8 @@ upgrade:
   deleteOld: Șterge imaginea veche pentru a elibera spațiu de stocare, va face 
     root-ul viitor temporar nefolosibil.
   unblock: Elimină blockul de utilizator temporar
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   short: Actualizează initramfs
   updateFailed: "Actualizare initramfs a viitorului root nereușită.\n"

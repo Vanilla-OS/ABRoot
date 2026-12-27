@@ -126,6 +126,8 @@ upgrade:
   deleteOld: Si borras la imagen antigua para liberar espacio, la raíz quedará 
     temporalmente inutilizable.
   unblock: Retira el bloqueo temporal del usuario.
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   short: Actualizar el initramfs
   updateFailed: "Error al actualizar el initramfs de la futura raíz.\n"

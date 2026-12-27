@@ -124,6 +124,8 @@ upgrade:
   deleteOld: Удалите старый образ, чтобы освободить место; в результате корневой
     раздел временно станет недоступен.
   unblock: Снять временную блокировку пользователя.
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   short: Обновить initramfs
   updateFailed: "Не удалось обновить initramfs будущего корневого раздела.\n"

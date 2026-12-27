@@ -126,6 +126,8 @@ upgrade:
   deleteOld: Supprimer l'ancienne image pour libérer de l'espace, rendra le 
     futur répertoire racine temporairement inutilisable.
   unblock: Débloquer temporairement le blocage de l'utilisateur
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   short: Mise à jour de l'initramfs
   updateFailed: "Échec de la mise à jour de l'initramfs de la future racine.\n"
