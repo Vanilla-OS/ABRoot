@@ -31,6 +31,8 @@ type Grub struct {
 	FutureRoot  string
 }
 
+const abrootMarker = "REPLACED_BY_ABROOT"
+
 // generateABGrubConf generates a new grub config with the given details
 func generateABGrubConf(kernelVersion string, rootPath string, rootUuid string, rootLabel string, generatedGrubConfigPath string) error {
 	PrintVerboseInfo("generateABGrubConf", "generating grub config for ABRoot")
@@ -81,9 +83,8 @@ func generateABGrubConf(kernelVersion string, rootPath string, rootUuid string, 
 
 	generatedGrubConfig := string(generatedGrubConfigContents)
 
-	replacementString := "REPLACED_BY_ABROOT"
-	if !strings.Contains(generatedGrubConfig, replacementString) {
-		err := errors.New("could not find replacement string \"" + replacementString + "\", check /etc/grub.d configuration")
+	if !strings.Contains(generatedGrubConfig, abrootMarker) {
+		err := errors.New("could not find replacement string \"" + abrootMarker + "\", check /etc/grub.d configuration")
 		PrintVerboseErr("generateABGrubConf", 3.1, err)
 		return err
 	}
@@ -98,6 +99,124 @@ func generateABGrubConf(kernelVersion string, rootPath string, rootUuid string, 
 	PrintVerboseInfo("generateABGrubConf", "done")
 	return nil
 }
+
+func isBlockBoundary(line string, beginPrefix string, endPrefix string) (isBoundary, isBegin bool) {
+	t := strings.TrimSpace(line)
+	if strings.HasPrefix(t, beginPrefix) {
+		return true, true
+	}
+	if strings.HasPrefix(t, endPrefix) {
+		return true, false
+	}
+	return false, false
+}
+
+// filterGrubCfg filters out configurations that includes a marker to
+// avoid adding unnecessary menuentrires
+
+func filterGrubCfg(input string, marker string, beginPrefix string, endPrefix string) string {
+	trailingNewline := strings.HasSuffix(input, "\n")
+	body := input
+	if trailingNewline {
+		body = input[:len(input)-1]
+	}
+	lines := strings.Split(body, "\n")
+	if input == "" {
+		return ""
+	}
+
+	out := make([]string, 0, len(lines))
+	inBlock := false
+	blockStart := 0
+	blockBad := false
+
+	for _, line := range lines {
+		ok, isBegin := isBlockBoundary(line, beginPrefix, endPrefix)
+		if !inBlock {
+			out = append(out, line)
+			if ok && isBegin {
+				inBlock = true
+				blockStart = len(out) - 1
+				blockBad = false
+			}
+			continue
+		}
+		if !ok {
+			if strings.Contains(line, marker) {
+				blockBad = true
+			}
+			out = append(out, line)
+			continue
+		}
+		if isBegin {
+			if strings.Contains(line, marker) {
+				blockBad = true
+			}
+			out = append(out, line)
+			continue
+		}
+		out = append(out, line)
+		if strings.Contains(line, marker) {
+			blockBad = true
+		}
+		if blockBad {
+			out = out[:blockStart]
+		}
+		inBlock = false
+		blockBad = false
+	}
+
+	result := strings.Join(out, "\n")
+	if trailingNewline && !strings.HasSuffix(result, "\n") {
+		result += "\n"
+	}
+	return result
+}
+
+func reverseFilterGrubCfg(input string, marker string, beginPrefix string, endPrefix string) string {
+	if input == "" {
+		return ""
+	}
+
+	trailingNewline := strings.HasSuffix(input, "\n")
+	lines := strings.Split(strings.TrimSuffix(input, "\n"), "\n")
+	out := make([]string, 0, len(lines))
+	inBlock := false
+	blockStart := 0
+
+	for _, line := range lines {
+		ok, isBegin := isBlockBoundary(line, beginPrefix, endPrefix)
+		if !inBlock {
+			if ok && isBegin {
+				blockStart = len(out)
+				inBlock = true
+				out = append(out, line)
+			} else if strings.Contains(line, marker) {
+				out = append(out, line)
+			}
+			continue
+		}
+		out = append(out, line)
+		if ok && !isBegin {
+			block := strings.Join(out[blockStart:], "\n")
+			if !strings.Contains(block, marker) {
+				out = out[:blockStart]
+			}
+			inBlock = false
+		}
+	}
+
+	if inBlock && !strings.Contains(strings.Join(out[blockStart:], "\n"), marker) {
+		out = out[:blockStart]
+	}
+
+	result := strings.Join(out, "\n")
+	if trailingNewline && result != "" {
+		result += "\n"
+	}
+	return result
+}
+
 
 // NewGrub creates a new Grub instance
 func NewGrub(bootPart Partition) (*Grub, error) {
