@@ -136,6 +136,8 @@ upgrade:
   cancel: "S wudem askudan sewḥel neɣ sefsex yal tamhelt n abroot."
   unblock: "Kkes asewḥel askudan n useqdac."
 
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   use: "update-initramfs"
   long: "Leqqem initramfs n uẓar n yimal."

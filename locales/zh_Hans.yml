@@ -108,6 +108,8 @@ upgrade:
   cancel: 暂时阻止或取消 abroot 操作。
   deleteOld: 删除旧映像以释放空间，将来根分区将暂时不可使用。
   unblock: 移除临时性用户阻止。
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   short: 更新 initramfs
   updateFailed: "无法更新将来根分区的 initramfs。\n"

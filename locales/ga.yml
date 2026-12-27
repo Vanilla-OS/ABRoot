@@ -141,6 +141,8 @@ upgrade:
   deleteOld: Scrios an seaníomhá chun spás a shaoradh, rud a fhágfaidh nach 
     mbeidh tú in ann fréamhacha amach anseo a úsáid go sealadach.
   unblock: Bain bloc úsáideora sealadach.
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   use: "update-initramfs"
   long: "Nuashonraigh initramfs an fhréamh todhchaí."
