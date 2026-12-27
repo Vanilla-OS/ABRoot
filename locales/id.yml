@@ -115,7 +115,7 @@ status:
   dumpMsg: "Status ABRoot telah diturunkan menjadi %s\n"
 
 upgrade:
-  use: "pembaruan"
+  use: "upgrade"
   long: "Periksa apakah ada citra sistem baru dan terapkan."
   short: "Perbarui sistem"
   forceFlag: "paksa pembaruan meskipun sistem sudah diperbarui"
@@ -138,6 +138,8 @@ upgrade:
   deleteOld: Hapus citra lama untuk membebaskan ruang, hal ini akan membuat root
     sementara tidak dapat digunakan.
   unblock: Hapus pemblokiran pengguna sementara.
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   use: "update-initramfs"
   long: "Perbarui initramfs dari root yang akan datang."

@@ -126,6 +126,8 @@ upgrade:
   deleteOld: Видалити старе зображення для звільнення місця призведе до 
     тимчасової неможливості використання root.
   unblock: Видалити тимчасове блокування користувача.
+  jsonOutputFlag: output JSON for more details (depends on --check-only)
+  jsonDepend: --json should be used along with --check-only
 updateInitramfs:
   short: Оновити initramfs
   updateFailed: "Не вдалось оновити initramfs майбутнього кореня.\n"

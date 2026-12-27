@@ -121,6 +121,8 @@ upgrade:
   deleteOld: Alan açmak için eski görüntüyü sil, gelecek kökü geçici olarak 
     kullanım dışı bırakacak.
   unblock: Geçici kullanıcı engelini kaldır.
+  jsonOutputFlag: daha çok ayrıntı için JSON çıktısı (--check-only bağımlıdır)
+  jsonDepend: --json ile --check-only birlikte kullanılmalıdır
 updateInitramfs:
   short: initramfs'i güncelle
   updateFailed: "Gelecek kökün initramfs'i güncellenemedi.\n"
