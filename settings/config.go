@@ -112,7 +112,7 @@ func init() {
 
 	// VanillaOS specific defaults for backwards compatibility
 	viper.SetDefault("updateInitramfsCmd", "lpkg --unlock && /usr/sbin/update-initramfs -u && lpkg --lock")
-	viper.SetDefault("updateGrubCmd", "/usr/sbin/grub-mkconfig -o '%s'")
+	viper.SetDefault("updateGrubCmd", "/usr/libexec/grub-mkconfig -o '%s'")
 
 	Cnf = &Config{
 		// Common

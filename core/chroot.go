@@ -24,10 +24,11 @@ import (
 // Chroot represents a chroot instance, which can be used to run commands
 // inside a chroot environment
 type Chroot struct {
-	root       string
-	rootUuid   string
-	rootDevice string
-	etcMounted bool
+	root          string
+	rootUuid      string
+	rootDevice    string
+	etcMounted    bool
+	etcOverlayDir string
 }
 
 // ReservedMounts is a list of mount points from host which should be
@@ -78,8 +79,34 @@ func NewChroot(root string, rootUuid string, rootDevice string, mountUserEtc boo
 	}
 
 	if mountUserEtc {
-		err = syscall.Mount("overlay", filepath.Join(root, "etc"), "overlay", syscall.MS_RDONLY, "lowerdir="+userEtcPath+":"+filepath.Join(root, "/etc"))
+		etcOverlayDir, err := os.MkdirTemp("/run/abroot", "chroot-etc-")
 		if err != nil {
+			PrintVerboseErr("NewChroot", 3, "failed to create writable etc overlay:", err)
+			return nil, err
+		}
+		chroot.etcOverlayDir = etcOverlayDir
+
+		upperDir := filepath.Join(etcOverlayDir, "upper")
+		workDir := filepath.Join(etcOverlayDir, "work")
+		if err = os.MkdirAll(upperDir, 0o755); err != nil {
+			os.RemoveAll(etcOverlayDir)
+			PrintVerboseErr("NewChroot", 3, "failed to create etc overlay upperdir:", err)
+			return nil, err
+		}
+		if err = os.MkdirAll(workDir, 0o755); err != nil {
+			os.RemoveAll(etcOverlayDir)
+			PrintVerboseErr("NewChroot", 3, "failed to create etc overlay workdir:", err)
+			return nil, err
+		}
+
+		options := strings.Join([]string{
+			"lowerdir=" + userEtcPath + ":" + filepath.Join(root, "etc"),
+			"upperdir=" + upperDir,
+			"workdir=" + workDir,
+		}, ",")
+		err = syscall.Mount("overlay", filepath.Join(root, "etc"), "overlay", 0, options)
+		if err != nil {
+			os.RemoveAll(etcOverlayDir)
 			PrintVerboseErr("NewChroot", 3, "failed to mount user etc:", err)
 			return nil, err
 		}
@@ -115,6 +142,13 @@ func (c *Chroot) Close() error {
 		err := syscall.Unmount(mountDir, 0)
 		if err != nil {
 			PrintVerboseErr("Chroot.Close", 1, err)
+			return err
+		}
+	}
+
+	if c.etcOverlayDir != "" {
+		if err := os.RemoveAll(c.etcOverlayDir); err != nil {
+			PrintVerboseErr("Chroot.Close", 2, err)
 			return err
 		}
 	}
