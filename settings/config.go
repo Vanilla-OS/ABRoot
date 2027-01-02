@@ -44,6 +44,7 @@ type Config struct {
 	// Boot configuration commands
 	UpdateInitramfsCmd string `json:"updateInitramfsCmd"`
 	UpdateGrubCmd      string `json:"updateGrubCmd"`
+	Bootloader         string `json:"bootloader"`
 
 	// Package diff API (Differ)
 	DifferURL string `json:"differURL"`
@@ -73,7 +74,6 @@ var (
 )
 
 func init() {
-
 	foundConfig := false
 
 	// system path
@@ -113,6 +113,7 @@ func init() {
 	// VanillaOS specific defaults for backwards compatibility
 	viper.SetDefault("updateInitramfsCmd", "lpkg --unlock && /usr/sbin/update-initramfs -u && lpkg --lock")
 	viper.SetDefault("updateGrubCmd", "/usr/sbin/grub-mkconfig -o '%s'")
+	viper.SetDefault("bootloader", "vanilla")
 
 	Cnf = &Config{
 		// Common
@@ -136,6 +137,7 @@ func init() {
 		// Boot configuration commands
 		UpdateInitramfsCmd: viper.GetString("updateInitramfsCmd"),
 		UpdateGrubCmd:      viper.GetString("updateGrubCmd"),
+		Bootloader:         viper.GetString("bootloader"),
 
 		// Package diff API (Differ)
 		DifferURL: viper.GetString("differURL"),

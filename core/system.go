@@ -504,6 +504,12 @@ func (s *ABSystem) RunOperation(operation ABSystemOperation, deleteBeforeCopy bo
 			PrintVerboseErr("ABSystem.RunOperation", 7.25, err)
 			return err
 		}
+		PrintVerboseInfo("ABSystem.RunOperation", "Upgrading GRUB "+settings.Cnf.Bootloader)
+		err = UpgradeGrub("/boot", settings.Cnf.Bootloader+"-temp")
+		if err != nil {
+			PrintVerboseErr("ABSystem.RunOperation", 7.3, err)
+			return err
+		}
 
 	}
 
@@ -701,12 +707,28 @@ func (s *ABSystem) RunOperation(operation ABSystemOperation, deleteBeforeCopy bo
 			PrintVerboseErr("ABSystem.RunOperation", 11.3, err)
 			return err
 		}
+
+		efiDir := filepath.Join("/boot", "efi")
+		bootloaderDir := filepath.Join(efiDir, "EFI", settings.Cnf.Bootloader)
+		idleBootloaderDir := filepath.Join(efiDir, "EFI", settings.Cnf.Bootloader+"-idle")
+		tempBootloaderDir := filepath.Join(efiDir, "EFI", settings.Cnf.Bootloader+"-temp")
+		err = AtomicSwap(bootloaderDir, tempBootloaderDir)
+		if err != nil {
+			PrintVerboseErr("ABSystem.RunOperation", 11.3, err)
+			return err
+		}
+
+		err = os.Rename(tempBootloaderDir, idleBootloaderDir)
+		if err != nil {
+			PrintVerboseErr("ABSystem.RunOperation", 11.3, err)
+			return err
+		}
 	}
 
 	if !dryRun {
 		err = s.createFinishedFile()
 		if err != nil {
-			PrintVerboseErr("ABSystem.RunOperation", 11.4, err)
+			PrintVerboseErr("ABSystem.RunOperation", 11.5, err)
 			return fmt.Errorf("could not write finished file: %w", err)
 		}
 	}
@@ -822,6 +844,15 @@ func (s *ABSystem) Rollback(checkOnly bool) (response ABRollbackResponse, err er
 	err = AtomicSwap(grubCfgCurrent, grubCfgFuture)
 	if err != nil {
 		PrintVerboseErr("ABSystem.RunOperation", 7, err)
+		return ROLLBACK_FAILED, err
+	}
+
+	efiDir := filepath.Join("/boot", "efi")
+	bootloaderDir := filepath.Join(efiDir, "EFI", settings.Cnf.Bootloader)
+	idleBootloaderDir := filepath.Join(efiDir, "EFI", settings.Cnf.Bootloader+"-idle")
+	err = AtomicSwap(idleBootloaderDir, bootloaderDir)
+	if err != nil {
+		PrintVerboseErr("ABSystem.RunOperation", 8, err)
 		return ROLLBACK_FAILED, err
 	}
 

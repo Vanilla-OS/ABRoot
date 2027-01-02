@@ -17,7 +17,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/vanilla-os/abroot/settings"
@@ -159,4 +161,32 @@ func (g *Grub) IsBootedIntoPresentRoot() (bool, error) {
 		PrintVerboseInfo("Grub.IsBootedIntoPresentRoot", "done")
 		return future.Label == settings.Cnf.PartLabelB, nil
 	}
+}
+
+func UpgradeGrub(bootPart string, bootloader string) error {
+	PrintVerboseInfo("Grub.UpgradeGrub", "upgrading...")
+	arch := runtime.GOARCH
+
+	var target string
+	switch arch {
+	case "amd64":
+		target = "x86_64-efi"
+	case "arm64":
+		target = "arm64-efi"
+	default:
+		err := fmt.Errorf("your architecture (%s) is not supported", arch)
+		PrintVerboseErr("grub.UpgradeGrub", 1, err)
+		return err
+	}
+
+	efiDir := filepath.Join(bootPart, "efi")
+
+	cmd := exec.Command("grub-install", "--target", target, "--efi-directory", efiDir, "--bootloader-id", bootloader, "--no-nvram")
+
+	err := cmd.Run()
+	if err != nil {
+		return err
+	}
+	return nil
+
 }
